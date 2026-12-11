@@ -1,0 +1,13 @@
+/* Diagram layout works with both SimpleMemory and the native VS Code theme. */
+.markdown-body .sm-mermaid-block { min-width: 0; margin: 18px 0; border: 1px solid var(--sm-border, var(--vscode-widget-border, #b49bd733)); border-radius: 12px; overflow: hidden; background: var(--sm-pre-bg, var(--vscode-editor-background)); }
+.markdown-body .sm-mermaid-tools { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px; border-bottom: 1px solid var(--sm-border, #b49bd733); color: var(--sm-muted, var(--vscode-descriptionForeground)); font: 10px/1.5 sans-serif; letter-spacing: .1em; }
+.markdown-body .sm-mermaid-copy { padding: 3px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--sm-link, var(--vscode-textLink-foreground)); font: 11px/1.5 sans-serif; cursor: pointer; }
+.markdown-body .sm-mermaid-copy:hover { background: var(--sm-hover, #b49bd722); }
+.markdown-body .sm-mermaid-copy:focus-visible { outline: 2px solid var(--sm-accent, var(--vscode-focusBorder)); }
+.markdown-body .sm-mermaid-canvas { min-height: 48px; overflow: auto; padding: 16px; text-align: center; font-size: 12px; }
+.markdown-body .sm-mermaid-canvas > svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.markdown-body .sm-mermaid-source[hidden], .markdown-body .sm-mermaid-error[hidden] { display: none !important; }
+.markdown-body .sm-mermaid-source { margin: 0; padding: 16px; overflow: auto; max-height: 360px; white-space: pre; font-size: 12px; }
+.markdown-body .sm-mermaid-error { margin: 12px 16px; color: var(--vscode-errorForeground, #be637b); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sm-mermaid-scratch { position: fixed; left: -100000px; top: 0; width: 1200px; visibility: hidden; pointer-events: none; }
+@media print { .markdown-body .sm-mermaid-tools { display: none; } }

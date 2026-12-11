@@ -1,0 +1,96 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(process.env.SM_PLAYWRIGHT || 'playwright');
+const root = path.resolve(__dirname, '..');
+(async () => {
+  const html = fs.readFileSync(process.env.SM_NATIVE_HTML || '/tmp/simplememory-native.html', 'utf8');
+  const url = file => pathToFileURL(file).href;
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1800, height: 1000 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('file:///tmp/');
+    await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
+      <link rel="stylesheet" href="${url('/usr/share/code/resources/app/extensions/markdown-language-features/media/markdown.css')}">
+      <link rel="stylesheet" href="${url('/usr/share/code/resources/app/extensions/markdown-math/notebook-out/katex.min.css')}">
+      <link rel="stylesheet" href="${url(path.join(root, 'media/preview.css'))}"></head>
+      <body><div class="markdown-body">${html}</div><script src="${url(path.join(root, 'media/preview.js'))}"></script></body></html>`);
+    await page.waitForSelector('#sm-width-toggle');
+    const panel = page.locator('#sm-width-panel');
+    const slider = page.locator('#sm-width-slider');
+    const paperWidth = () => page.locator('.markdown-body').evaluate(node => Math.round(node.getBoundingClientRect().width));
+    const noOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+    const preset = label => panel.getByRole('button', { name: label, exact: true });
+    assert.equal(await panel.isVisible(), false);
+    assert.equal(await paperWidth(), 900);
+    await page.locator('#sm-width-toggle').click();
+    assert.equal(await slider.evaluate(node => node === document.activeElement), true);
+    await slider.press('Home');
+    assert.equal(await paperWidth(), 400);
+    await slider.press('ArrowRight');
+    assert.equal(await paperWidth(), 420);
+    assert.equal(await page.locator('#sm-width-value').textContent(), '420 px');
+    await slider.press('End');
+    await noOverflow();
+    assert.ok(await paperWidth() <= 1454);
+    await preset('宽').click();
+    assert.equal(await paperWidth(), 1200);
+    await preset('铺满').click();
+    assert.equal(await page.locator('#sm-width-value').textContent(), '随窗口');
+    const fluidWidth = await paperWidth();
+    await page.setViewportSize({ width: 2200, height: 1000 });
+    assert.ok(await paperWidth() > fluidWidth && await paperWidth() > 1600);
+    await noOverflow();
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('vscode.markdown.updateContent')));
+    assert.equal(await page.evaluate(() => document.body.style.getPropertyValue('--sm-content-width')), '100%');
+    await page.addScriptTag({ path: path.join(root, 'media/preview.js') });
+    assert.equal(await page.evaluate(() => document.body.style.getPropertyValue('--sm-content-width')), '100%');
+    assert.equal(await page.locator('#sm-width-panel').count(), 1);
+    await page.locator('#sm-width-toggle').click();
+    await preset('窄').click();
+    assert.equal(await paperWidth(), 720);
+    await preset('恢复默认').click();
+    assert.equal(await paperWidth(), 900);
+    await page.keyboard.press('Escape');
+    assert.equal(await panel.isVisible(), false);
+    assert.equal(await page.locator('#sm-toc').isVisible(), true, 'Escape closes width panel first');
+    assert.equal(await page.locator('#sm-width-toggle').evaluate(node => node === document.activeElement), true);
+    await page.locator('#sm-width-toggle').click();
+    await page.locator('.sm-cover-title').click();
+    assert.equal(await panel.isVisible(), false, 'Outside click dismisses width panel');
+    const settings = values => page.evaluate(values => { Object.assign(document.querySelector('.sm-settings').dataset, values); window.dispatchEvent(new CustomEvent('vscode.markdown.updateContent')); }, values);
+    await settings({ width: '1080' });
+    assert.equal(await paperWidth(), 1080, 'Changing the configured default takes precedence');
+    await settings({ enabled: 'false' });
+    assert.equal(await page.locator('#sm-width-panel,#sm-width-toggle').count(), 0);
+    await settings({ enabled: 'true', width: '900', theme: 'dark' });
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.locator('#sm-width-toggle').click();
+    await preset('铺满').click();
+    await noOverflow();
+    const popover = await panel.boundingBox();
+    assert.ok(popover.x >= 0 && popover.x + popover.width <= 360);
+    const tools = await page.locator('#sm-toolbar').boundingBox();
+    assert.ok(popover.x + popover.width < tools.x, 'Width panel opens to the left of the vertical toolbar');
+    assert.ok(tools.height > tools.width * 2, 'Reading controls form a vertical column');
+    assert.ok(tools.y + tools.height <= 800 - 10, 'Dock leaves room below for the window edge');
+    assert.equal(await page.locator('#sm-masthead,.sm-brand').count(), 0);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await settings({ theme: 'light' });
+    await page.locator('#sm-width-toggle').click();
+    await preset('标准').click();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      const image = new Image();
+      image.src = [...getComputedStyle(document.getElementById('sm-cover')).backgroundImage.matchAll(/url\(["']?(.+?)["']?\)/g)][0][1];
+      await image.decode();
+    });
+    await page.screenshot({ path: path.join(root, 'docs/width-control.png') });
+    assert.deepEqual(errors, []);
+    console.log('PASS: width slider/keyboard, presets/fluid, reset, live refresh/reinjection, settings, Escape/outside, disabled cleanup, dark 360px layout.');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

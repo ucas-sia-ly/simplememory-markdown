@@ -1,0 +1,20 @@
+*.vsix
+.test-*
+node_modules/
+__pycache__/
+*.py[cod]
+images/*
+!images/.gitkeep
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Archived local screenshots; current previews are tracked.
+docs/copy-button.png
+docs/icon-vscode.png
+docs/math-copy-mobile.png
+docs/math-preview.png
+docs/reference.png
+docs/vscode.png

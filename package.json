@@ -1,0 +1,323 @@
+{
+  "name": "simplememory-markdown",
+  "displayName": "SimpleMemory Markdown",
+  "description": "带彩云封面与目录的 Markdown 编辑器，支持逐段编辑、只读预览、图片粘贴、公式复制与 Mermaid。",
+  "version": "0.18.1",
+  "icon": "media/icon.png",
+  "publisher": "local-tools",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "cnblogs",
+    "simplememory",
+    "preview",
+    "目录"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onCustomEditor:simpleMemory.markdownEditor",
+    "onView:simpleMemory.workbench"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "simpleMemory",
+          "title": "SimpleMemory",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "simpleMemory": [
+        {
+          "id": "simpleMemory.workbench",
+          "name": "工作台",
+          "type": "webview"
+        }
+      ]
+    },
+    "configurationDefaults": {
+      "markdown.math.macros": {
+        "\\mbox": "\\text{#1}"
+      }
+    },
+    "markdown.previewStyles": [
+      "./media/preview.css",
+      "./media/mermaid.css"
+    ],
+    "markdown.previewScripts": [
+      "./media/preview.js",
+      "./media/mermaid.js"
+    ],
+    "markdown.markdownItPlugins": true,
+    "commands": [
+      {
+        "command": "simpleMemory.openWorkbench",
+        "title": "SimpleMemory: 打开工作台",
+        "icon": "$(home)"
+      },
+      {
+        "command": "simpleMemory.newDocument",
+        "title": "SimpleMemory: 新建 Markdown",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "simpleMemory.pickDocument",
+        "title": "SimpleMemory: 选择本地文稿",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "simpleMemory.chooseMode",
+        "title": "SimpleMemory: 选择 Markdown 模式",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "simpleMemory.openEditor",
+        "title": "SimpleMemory: 打开 Markdown 就地编辑",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "simpleMemory.toggleEditor",
+        "title": "SimpleMemory: 切换源码与就地编辑"
+      },
+      {
+        "command": "simpleMemory.openPreview",
+        "title": "SimpleMemory: 打开 Markdown 侧边预览",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "simpleMemory.openGuide",
+        "title": "SimpleMemory: 打开使用指南",
+        "icon": "$(book)"
+      },
+      {
+        "command": "simpleMemory.toggle",
+        "title": "SimpleMemory: 启用 / 停用预览样式"
+      },
+      {
+        "command": "simpleMemory.chooseBackground",
+        "title": "SimpleMemory: 选择阅读背景",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "simpleMemory.toggleBodyBackground",
+        "title": "SimpleMemory: 开启 / 关闭正文背景"
+      },
+      {
+        "command": "simpleMemory.launch",
+        "title": "SimpleMemory: 在 VS Code 中启动",
+        "icon": "$(window)"
+      },
+      {
+        "command": "simpleMemory.openBrowser",
+        "title": "SimpleMemory: 在浏览器中启动",
+        "icon": "$(browser)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "simpleMemory.chooseMode",
+          "when": "resourceExtname =~ /\\.(md|markdown)$/",
+          "group": "navigation@8"
+        },
+        {
+          "command": "simpleMemory.openEditor",
+          "when": "resourceExtname =~ /\\.(md|markdown)$/ && activeCustomEditorId != 'simpleMemory.markdownEditor'",
+          "group": "navigation@9"
+        },
+        {
+          "command": "simpleMemory.openPreview",
+          "when": "editorLangId == markdown",
+          "group": "navigation@10"
+        },
+        {
+          "command": "simpleMemory.chooseBackground",
+          "when": "resourceExtname =~ /\\.(md|markdown)$/",
+          "group": "navigation@11"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SimpleMemory Markdown",
+      "properties": {
+        "simpleMemory.math.copyEnabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "点击渲染后的公式复制原始 LaTeX（不含外围分隔符），也支持 Tab 聚焦后按 Enter 或空格。"
+        },
+        "simpleMemory.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "启用 SimpleMemory 正文样式与目录。"
+        },
+        "simpleMemory.colorTheme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark",
+            "auto"
+          ],
+          "default": "light",
+          "scope": "window",
+          "enumDescriptions": [
+            "温柔浅色与彩云",
+            "暮色天空与深色正文",
+            "跟随 VS Code 主题"
+          ],
+          "description": "阅读配色，在“选择阅读背景”菜单中选择浅色、深色或跟随 VS Code。"
+        },
+        "simpleMemory.background": {
+          "type": "string",
+          "enum": [
+            "clouds",
+            "vscode"
+          ],
+          "default": "clouds",
+          "scope": "window",
+          "enumDescriptions": [
+            "原创彩云背景。",
+            "读取 Background 编辑器首张壁纸及透明度；壁纸固定于窗口，只有正文随滚轮滚动。"
+          ],
+          "description": "阅读背景。",
+          "enumItemLabels": [
+            "彩云背景",
+            "继承 VS Code 壁纸"
+          ]
+        },
+        "simpleMemory.decorations": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "显示轻盈的泡泡装饰；系统要求减少动态效果时停止动画。"
+        },
+        "simpleMemory.cover.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "显示文件名封面，省略 Markdown 扩展名及末尾长数字后缀，正文一级标题保持原位。"
+        },
+        "simpleMemory.contentWidth": {
+          "type": "number",
+          "default": 900,
+          "minimum": 400,
+          "maximum": 1600,
+          "scope": "window",
+          "description": "正文最大宽度（像素），窄窗自动适配。"
+        },
+        "simpleMemory.fontSize": {
+          "type": "number",
+          "default": 16,
+          "minimum": 12,
+          "maximum": 28,
+          "scope": "window",
+          "description": "正文字号（像素）。"
+        },
+        "simpleMemory.lineHeight": {
+          "type": "number",
+          "default": 1.8,
+          "minimum": 1.2,
+          "maximum": 2.5,
+          "scope": "window",
+          "description": "正文行高倍数。"
+        },
+        "simpleMemory.toc.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "显示文章目录。窄窗点击右下角“目录”展开。"
+        },
+        "simpleMemory.toc.maxDepth": {
+          "type": "integer",
+          "default": 6,
+          "minimum": 1,
+          "maximum": 6,
+          "scope": "window",
+          "description": "目录包含的最深标题级别。"
+        },
+        "simpleMemory.mode": {
+          "type": "string",
+          "enum": [
+            "read",
+            "edit"
+          ],
+          "enumItemLabels": [
+            "只读预览",
+            "点击编辑"
+          ],
+          "enumDescriptions": [
+            "仅阅读排版内容，不能点击修改。",
+            "点击正文段落，就地编辑 Markdown。"
+          ],
+          "default": "edit",
+          "scope": "window",
+          "description": "Markdown 默认模式：read 只读预览、edit 点击编辑。右下角模式按钮提供两个选项，选择后记住；旧 live 配置迁移为 edit。"
+        },
+        "simpleMemory.bodyBackground": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "显示封面下方正文区域的壁纸；通过右下角正文背景开关或此设置切换，封面背景保留。"
+        },
+        "simpleMemory.imageDirectory": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "粘贴图片的保存目录（绝对路径）；留空使用用户 Pictures/SimpleMemory。目录不随插件更新删除。"
+        }
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "simpleMemory.markdownEditor",
+        "displayName": "SimpleMemory · 编辑与预览",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "command": "simpleMemory.toggleEditor",
+        "when": "(editorTextFocus && editorLangId == markdown) || (!terminalFocus && !inputFocus && activeCustomEditorId == 'simpleMemory.markdownEditor')"
+      },
+      {
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "command": "simpleMemory.openPreview",
+        "when": "!terminalFocus && !inputFocus && activeCustomEditorId == 'simpleMemory.markdownEditor'"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ucas-sia-ly/simplememory-markdown.git"
+  },
+  "homepage": "https://github.com/ucas-sia-ly/simplememory-markdown#readme",
+  "bugs": {
+    "url": "https://github.com/ucas-sia-ly/simplememory-markdown/issues"
+  }
+}

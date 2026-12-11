@@ -1,0 +1,24 @@
+flowchart TD
+  B[底盘控制器] -->|真实速度与航向反馈| BD[base.py]
+  BD --> O[/odom 与 odom→base_link/]
+  L[RPLidar] --> LD[rplidar_ros]
+  LD --> S[/scan/]
+  O --> SL[SLAM Toolbox 建图]
+  S --> SL
+  SL --> M[地图文件 PGM + YAML]
+  M --> MS[map_server]
+  MS --> A[AMCL 定位]
+  O --> A
+  S --> A
+  A --> TF[map→odom]
+  MS --> N[Nav2 规划与控制]
+  TF --> N
+  S --> N
+  G[受保护目标入口 navigate.py] --> N
+  N --> P[/car190/planner_cmd/]
+  P --> SG[gate.py 默认未启用运动]
+  K[键盘或短脉冲] --> SG
+  S --> SG
+  O --> SG
+  SG --> BC[/car190/base_cmd/]
+  BC --> BD

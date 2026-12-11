@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { patchNormalizedText: patch, normalize } = require('../media/source-text');
+const original = '首行 🌸\r\n第二行\n第三行\r结尾\r\n';
+assert.equal(patch(original, normalize(original), '\r\n'), original, 'An unchanged textarea is byte-identical');
+assert.equal(patch(original, normalize(original).replace('第二行','只改第二行'), '\r\n'), original.replace('第二行','只改第二行'));
+assert.equal(patch(original, normalize(original).replace('🌸','🌻'), '\r\n'), original.replace('🌸','🌻'));
+assert.equal(patch(original, normalize(original).replace('第二行\n',''), '\r\n'), '首行 🌸\r\n第三行\r结尾\r\n');
+assert.equal(patch(original, normalize(original).replace('第二行','新行\n第二行'), '\r\n'), original.replace('第二行','新行\r\n第二行'));
+assert.equal(patch('', '空文档\n新段', '\r\n'), '空文档\r\n新段');
+assert.equal(patch('全部\r\n删除', '', '\r\n'), '');
+console.log('PASS source text: mixed line endings, unchanged source, Unicode, insertion, deletion and empty documents.');

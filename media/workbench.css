@@ -1,0 +1,81 @@
+:root {
+  color-scheme: normal;
+  --ink: var(--vscode-sideBar-foreground, var(--vscode-foreground, #cccccc));
+  --muted: var(--vscode-descriptionForeground, var(--ink));
+  --accent: var(--vscode-textLink-foreground, #a177c7);
+  --line: var(--vscode-sideBarSectionHeader-border, #a386bd40);
+  --panel: transparent; --soft: var(--vscode-list-hoverBackground, #bba0dc24);
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+/* Reveal the existing VS Code sidebar surface, just like Explorer. No copied
+   Background configuration, wallpaper layer, tint, or opaque iframe canvas. */
+html { min-height: 100%; background: transparent !important; }
+body { padding: 0; margin: 0; min-height: 100vh; color: var(--ink); background: transparent !important; font: 12px/1.6 var(--vscode-font-family, sans-serif); }
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+button { color: inherit; font: inherit; cursor: pointer; text-align: left; }
+button:focus-visible { outline: 2px solid var(--vscode-focusBorder, #b987df); outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .6; }
+[hidden] { display: none !important; }
+.hero { position: relative; overflow: hidden; text-align: center; padding: 26px 12px 27px; color: var(--ink); background: transparent; }
+.eyebrow { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 8px; letter-spacing: .18em; margin: 0 0 12px; }
+.eyebrow svg { width: 15px; height: 15px; }
+h1 { margin: 0; font: 650 clamp(24px, 8.5vw, 38px)/1.5 var(--vscode-font-family, sans-serif); letter-spacing: -.025em; }
+.hero-rule { display: flex; align-items: center; justify-content: center; gap: 10px; opacity: .85; margin: 5px 0; }
+.hero-rule i { width: 30px; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
+.hero-rule i:last-child { transform: scaleX(-1); }
+.hero-caption { margin: 3px 0 7px; font-size: 12px; letter-spacing: .13em; }
+.hero-meta { margin: 0; font-size: 9px; opacity: .9; letter-spacing: .07em; }
+.hero-meta span { margin: 0 9px; }
+main { max-width: 490px; margin: auto; padding: 10px 16px 18px; }
+.section-heading { display: flex; align-items: center; gap: 9px; margin: 10px 0 6px; }
+.section-heading > span { color: var(--accent); opacity: .8; font-size: 9px; letter-spacing: .1em; }
+.section-heading h2 { margin: 0; font-size: 12px; font-weight: 600; }
+.section-heading i { height: 1px; flex: 1; margin-left: 3px; background: linear-gradient(90deg, var(--line), transparent); }
+.section-description { font-size: 10px; color: var(--muted); margin: 0 0 14px; }
+.primary, .secondary { display: flex; width: 100%; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 9px; }
+.primary { color: #fff; background: linear-gradient(110deg, #b58bd0, #9365b3); border: 1px solid #d0a3ec66; box-shadow: 0 5px 16px #9c65b724, inset 0 1px #fff2; }
+.primary strong { font-size: 12px; font-weight: 550; }
+.primary:hover { filter: brightness(1.08); }
+.arrow { width: 15px; margin-left: auto; }
+.secondary { margin-top: 8px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); box-shadow: var(--shadow); }
+.secondary small { font-size: 9px; margin-left: auto; white-space: nowrap; }
+.secondary:hover { background: var(--soft); border-color: var(--accent); }
+.launch-card { gap: 12px; min-height: 76px; padding: 14px 12px; }
+.launch-icon { display: grid; place-items: center; flex: none; width: 34px; height: 36px; border-radius: 9px; background: #ffffff20; }
+.launch-icon svg { width: 22px; height: 22px; }
+.launch-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.launch-card .launch-copy strong { font-size: 12px; font-weight: 550; }
+.launch-card .launch-copy small { font-size: 9px; opacity: .8; margin: 3px 0 0; white-space: normal; }
+.launch-card.secondary { margin-top: 10px; color: var(--ink); }
+.launch-card.secondary .launch-icon { background: var(--soft); color: var(--accent); }
+.launch-card.secondary small { color: var(--muted); }
+.document-card { padding: 12px; margin: 16px 0 20px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); box-shadow: var(--shadow); }
+.document-label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9px; margin-bottom: 9px; }
+.status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
+.status-dot.dirty { background: #dda76a; }
+#document-state { margin-left: auto; white-space: nowrap; }
+.file-icon { display: grid; place-items: center; flex: none; width: 28px; height: 30px; border-radius: 7px; background: var(--soft); color: var(--accent); }
+.document-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.document-copy strong { font-size: 11px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.document-copy small { font-size: 9px; color: var(--muted); }
+.document-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.pick-document { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--muted); font-size: 10px; }
+.pick-document svg { width: 15px; height: 15px; }
+.pick-document small { margin-left: auto; font-size: 8px; }
+.pick-document:hover { color: var(--accent); }
+footer { display: flex; align-items: center; flex-direction: column; margin-top: 23px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+footer > svg { color: var(--accent); opacity: .8; width: 21px; height: 21px; }
+footer p { font-size: 10px; letter-spacing: .06em; margin: 6px 0; }
+footer > span { font-size: 9px; }
+footer > small { font-size: 8px; opacity: .7; margin-top: 9px; letter-spacing: .06em; }
+footer > span i { font-style: normal; opacity: .6; margin-inline: 7px; }
+.guide-link { border: 0; background: transparent; color: var(--muted); margin-top: 12px; padding: 4px 8px; font-size: 9px; }
+.guide-link:hover { color: var(--accent); text-decoration: underline; }
+#action-status { margin: 8px 0 0; font-size: 10px; text-align: center; color: var(--muted); }
+#action-status:empty { display: none; }
+@media (max-width: 250px) { main { padding-inline: 11px; } .secondary small { display: none; } .primary, .secondary { padding-inline: 9px; gap: 8px; } .document-label { gap: 4px; } }
+@media (max-width: 250px) { .launch-card .launch-copy small { display: block; font-size: 8px; } .launch-icon { width: 26px; } .launch-card .launch-copy strong { font-size: 11px; } .pick-document small { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+body.vscode-high-contrast, body.vscode-high-contrast-light { --ink: var(--vscode-foreground); --muted: var(--vscode-foreground); --accent: var(--vscode-focusBorder); --line: var(--vscode-contrastBorder); --soft: var(--vscode-list-hoverBackground); }
